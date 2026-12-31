@@ -395,9 +395,12 @@ fn a_program_can_be_paused() {
     let refusal = editor.refusal("stackTrace", json!({}));
     assert!(refusal.contains("Pause it first"), "{refusal}");
     assert_eq!(editor.go("pause").0, "pause");
-    // A pause can land inside an interrupt, where there is no source.
-    let line = editor.line();
-    assert!([0, 5, 14, 15].contains(&line), "{line}");
+    // It can land on any line that runs, or in the ROM, which has no source.
+    let line = usize::try_from(editor.line()).unwrap();
+    let runs = |line: usize| line != 16 && !PROGRAM[line - 1].1.is_empty();
+    assert!(line == 0 || runs(line), "{line}");
+    let (reason, _) = editor.go("next");
+    assert_eq!(reason, "step");
     editor.finish();
 }
 
