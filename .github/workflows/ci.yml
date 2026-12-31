@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Format, Clippy, coverage (the Linux test run) and a build and test on
+  # macOS and Windows, shared by every 198x Rust repo
+  # (stevehill1981/198x-workflows). The whole-session tests need a real
+  # emulator, so they check something only in the coverage job.
+  rust:
+    name: Rust
+    uses: stevehill1981/198x-workflows/.github/workflows/rust-ci.yml@v1
+    with:
+      coverage-floor: 85
+      coverage-setup-command: |
+        name=emu198x-spectrum-x86_64-unknown-linux-gnu
+        curl -fsSL --retry 3 "https://github.com/emu198x/emu198x/releases/download/v0.78.0/$name.tar.gz" -o "$RUNNER_TEMP/emulator.tar.gz"
+        echo "d3c44f75a2ac0e7b809002f7a09130297c6717e16504bdd13d3c420f501fcabf  $RUNNER_TEMP/emulator.tar.gz" | sha256sum -c -
+        tar xzf "$RUNNER_TEMP/emulator.tar.gz" -C "$RUNNER_TEMP"
+        echo "EMU198X_SPECTRUM=$RUNNER_TEMP/$name/emu198x-spectrum" >> "$GITHUB_ENV"
+        echo "DEBUG198X_NEEDS_EMULATOR=1" >> "$GITHUB_ENV"

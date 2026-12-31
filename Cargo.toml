@@ -1,0 +1,21 @@
+[package]
+name = "debug198x-dap"
+description = "A debug adapter for the 198x family: source breakpoints, stepping, registers and named values for vintage programs, in any editor that speaks the Debug Adapter Protocol."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/debug198x/dap"
+publish = false
+
+[dependencies]
+debug198x = "0.1.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+unwrap_used = "deny"
